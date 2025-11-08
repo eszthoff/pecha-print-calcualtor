@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Pecha Print Calculator</title>
+        <style>
+            body {
+                font-family: system-ui, -apple-system, 'Segoe UI', Roboto,
+                    'Helvetica Neue', Arial;
+                padding: 2rem;
+                color: #111;
+            }
+            .container {
+                max-width: 520px;
+                margin: 0 auto;
+            }
+            form {
+                display: grid;
+                gap: 1rem;
+            }
+            label {
+                font-weight: 600;
+            }
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+            .switch {
+                position: relative;
+                display: inline-block;
+                width: 48px;
+                height: 28px;
+            }
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+            .slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #ccc;
+                transition: 0.2s;
+                border-radius: 28px;
+            }
+            .slider:before {
+                position: absolute;
+                content: '';
+                height: 22px;
+                width: 22px;
+                left: 3px;
+                bottom: 3px;
+                background-color: white;
+                transition: 0.2s;
+                border-radius: 50%;
+            }
+            input:checked + .slider {
+                background-color: #4caf50;
+            }
+            input:checked + .slider:before {
+                transform: translateX(20px);
+            }
+            .helper {
+                font-size: 0.9rem;
+                color: #555;
+            }
+            .actions {
+                display: flex;
+                gap: 0.5rem;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                border-radius: 6px;
+                border: 1px solid #ccc;
+                background: #f7f7f8;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Pecha Print Calculator</h1>
+            <form id="print-form" aria-label="Print options">
+                <div>
+                    <label for="pages">Number of pages</label>
+                    <input
+                        id="pages"
+                        name="pages"
+                        type="number"
+                        min="1"
+                        inputmode="numeric"
+                        required
+                        aria-required="true"
+                        placeholder="Enter number of pages"
+                    />
+                    <div class="helper">
+                        Enter how many pages you want to print.
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div>
+                        <label for="batch">Batch printing</label>
+                        <div class="helper">
+                            Toggle batch printing on or off. Default is off.
+                        </div>
+                    </div>
+                    <label class="switch" aria-hidden="true">
+                        <input
+                            id="batch"
+                            name="batch"
+                            type="checkbox"
+                            aria-checked="false"
+                        />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Calculate</button>
+                    <button type="reset">Reset</button>
+                </div>
+            </form>
+
+            <div
+                id="output"
+                aria-live="polite"
+                style="margin-top: 1rem; color: #222"
+            ></div>
+        </div>
+
+        <script>
+            // Small demo behavior: show submitted values without sending anywhere.
+            document
+                .getElementById('print-form')
+                .addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const numberOfPages =
+                        document.getElementById('pages').value;
+                    const isBatch = document.getElementById('batch').checked;
+
+                    let pageOrder = [];
+
+                    if (!isBatch) {
+                        const pages = Math.ceil(numberOfPages / 6) * 6;
+                        const a4 = pages / 3;
+                        const tempPageOrder = [];
+                        for (let i = 1; i <= a4; i = i + 2) {
+                            tempPageOrder.push(
+                                i,
+                                i + a4,
+                                i + 2 * a4,
+                                i + 2 * a4 + 1,
+                                i + a4 + 1,
+                                i + 1
+                            );
+                        }
+                        pageOrder = tempPageOrder.map((page) =>
+                            page > numberOfPages ? '{}' : page
+                        );
+                    } else {
+                        for (let i = 1; i <= numberOfPages; i = i + 2) {
+                            pageOrder.push(i, i, i, i + 1, i + 1, i + 1);
+                        }
+                    }
+
+                    document.getElementById(
+                        'output'
+                    ).textContent = `pdfjam <filename> '${pageOrder.join(',')}'
+                     nup 1x3 --outfile <output-filename>`;
+                });
+        </script>
+    </body>
+</html>
